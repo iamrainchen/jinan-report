@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -631,7 +632,7 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
   var MONTHLY = {
     "2026-10": null,
     "2026-11": { keys:["refIn","refOut"], label:"引薦次數（內部＋外部）", mult:2 },
-    "2026-12": null,
+    "2026-12": { keys:["train"], label:"培訓", mult:2 },
     "2027-01": null,
     "2027-02": null,
     "2027-03": null
@@ -789,8 +790,10 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
   }
   function weightNote(w){
     var f = FIELDS.filter(function(f){ return isWeighted(w, f.k); })[0];
-    return "內部、外部引薦每次 " + (POINTS[f.k] * w.mult)
-      + " 點（平常 " + POINTS[f.k] + " 點）；一對一與引薦金額維持正常計分";
+    var isRef = (f.k === "refIn" || f.k === "refOut");
+    return (isRef ? "內部、外部引薦每次 " : "培訓每人次 ") + (POINTS[f.k] * w.mult)
+      + " 點（平常 " + POINTS[f.k] + " 點）"
+      + (isRef ? "；一對一與引薦金額維持正常計分" : "；其他項目維持正常計分");
   }
   function monthRule(date){
     var w = weightFor(date), month = parseD(date).getMonth() + 1;
@@ -1618,7 +1621,7 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
     li2.appendChild(a2); li2.appendChild(b2); ul.appendChild(li2);
 
     document.getElementById("ruleMeta").textContent =
-      "10月無加權，一對一每次2點；11月加權引薦次數，內部與外部引薦每次4點（×2），引薦金額維持每筆2點。本人與代理都算出席，得分依各週實際組員人數計算。";
+      "10月無加權，一對一每次2點；11月加權引薦次數，內部與外部引薦每次4點（×2），引薦金額維持每筆2點；12月加權培訓，每人次6點（×2）。本人與代理都算出席，得分依各週實際組員人數計算。";
 
     var bar = document.getElementById("wtBar");
     if(w){
