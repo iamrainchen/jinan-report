@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -102,24 +103,17 @@
 
   /* Group grid */
   .group-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
     padding: 16px;
   }
   .group-btn {
-    padding: 10px 12px; border: 1px solid var(--border);
+    padding: 12px 4px; border: 1px solid var(--border);
     border-radius: 8px; background: #fff;
     cursor: pointer; font-size: 14px; font-weight: 500;
     color: var(--ink-soft); transition: all 0.15s;
     font-family: 'Noto Sans TC', sans-serif;
-    text-align: left; line-height: 1.4;
+    text-align: center;
   }
-  .group-btn b { display: block; font-weight: 700; }
-  .group-btn em {
-    display: block; font-style: normal; font-size: 11px;
-    color: var(--ink-muted); margin-top: 2px;
-    white-space: normal; word-break: break-word;
-  }
-  .group-btn.selected em { color: rgba(255,255,255,.85); }
   .group-btn:hover { border-color: var(--gold); color: var(--gold-dark); background: #FFFBF2; }
   .group-btn.selected { border-color: var(--gold); background: var(--gold); color: #fff; }
 
@@ -176,10 +170,6 @@
     font-family: 'Noto Sans TC', sans-serif;
   }
   .attend-btn:hover { border-color: var(--ink-muted); }
-  .field-hint{font-size:11.5px;color:var(--ink-muted);margin-top:5px;line-height:1.5}
-  .field-hint b{color:var(--danger);font-weight:500}
-  .amt-warn{font-size:12px;color:var(--warning);background:var(--warning-bg);
-    border-radius:4px;padding:7px 9px;margin-top:6px;line-height:1.6}
   .attend-btn.on-attend { background: var(--success-bg); border-color: var(--success); color: var(--success); font-weight: 500; }
   .attend-btn.on-proxy { background: var(--warning-bg); border-color: var(--warning); color: var(--warning); font-weight: 500; }
   .attend-btn.on-absent { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); font-weight: 500; }
@@ -267,29 +257,6 @@
     font-family: 'Noto Sans TC', sans-serif; transition: all 0.15s;
   }
   .tab-btn.active { color: var(--gold-dark); border-bottom-color: var(--gold); }
-
-  /* 小組競賽入口 */
-  .race-entry {
-    display: flex; align-items: center; gap: 12px;
-    padding: 13px 15px; margin-bottom: 20px;
-    background: linear-gradient(100deg, var(--paper-warm), #FCFAF5);
-    border: 1px solid var(--border); border-radius: var(--radius);
-    color: var(--ink); text-decoration: none;
-    transition: border-color .15s, box-shadow .15s;
-  }
-  .race-entry:hover { border-color: var(--gold); }
-  .race-entry .re-flag { font-size: 22px; line-height: 1; flex-shrink: 0; }
-  .race-entry .re-text { flex: 1; min-width: 0; }
-  .race-entry .re-title { display: block; font-size: 15px; font-weight: 500; }
-  .race-entry .re-sub { display: block; font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
-  .race-entry .re-go { font-size: 13px; font-weight: 500; color: var(--gold-dark); white-space: nowrap; }
-  .race-entry.done {
-    background: var(--success-bg); border-color: var(--success);
-    box-shadow: 0 2px 14px rgba(45,106,79,.18);
-  }
-  .race-entry.done .re-title,
-  .race-entry.done .re-go { color: var(--success); }
-  .race-entry.done .re-sub { color: #3F7A5E; }
   .group-status-card {
     background: #fff; border: 1px solid var(--border);
     border-radius: var(--radius); margin-bottom: 12px;
@@ -334,15 +301,6 @@
     <button class="tab-btn active" id="tabFill" onclick="switchTab('fill')">填寫接龍</button>
     <button class="tab-btn" id="tabStatus" onclick="switchTab('status')">本週狀況</button>
   </div>
-
-  <a class="race-entry" id="raceEntry" href="race.html">
-    <span class="re-flag">🏁</span>
-    <span class="re-text">
-      <span class="re-title" id="raceTitle">金安小組競賽</span>
-      <span class="re-sub" id="raceSub">看看你這組目前跑到第幾名</span>
-    </span>
-    <span class="re-go">前往 →</span>
-  </a>
 
   <!-- Status page -->
   <div id="pageStatus" class="hidden">
@@ -451,16 +409,13 @@
           </div>
         </div>
         <div class="field-row">
-          <div class="field-label">引薦金額</div>
+          <div class="field-label">金額總計</div>
           <div class="field-control">
-            <input type="text" id="f-amount" inputmode="numeric" autocomplete="off"
-                   placeholder="沒有就填 0" style="width:160px;" oninput="showAmountWarn()" />
-            <div class="field-hint"><b>必填</b>　本週累計金額，沒有請填 0</div>
-            <div class="amt-warn" id="amtWarn" style="display:none"></div>
+            <input type="text" id="f-amount" placeholder="輸入金額（選填）" style="width:160px;" />
           </div>
         </div>
-        <div class="field-row">
-          <div class="field-label">培訓</div>
+        <div class="field-row" style="background:#FFFBF0; border-left: 3px solid var(--gold); padding-left: 13px;">
+          <div class="field-label" style="color: var(--gold-dark); font-weight:600;">培訓 <span style="font-size:11px; background:var(--gold); color:#fff; border-radius:4px; padding:1px 6px; margin-left:4px;">本月加權</span></div>
           <div class="field-control">
             <input type="number" id="f-training" min="0" placeholder="0" />
           </div>
@@ -486,26 +441,13 @@ const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzNS8QVntl0LmZ64z2F7B
 const groups = {
   '第1組': ['徐凡雅','陳宥寧','胡哲維','洪岳裕','陳鳳琴','曹宗瑋'],
   '第2組': ['張舜文','劉芯怡','陳芊妤','陳炯霖','許雯涵','周㤄忻'],
-  '第3組': ['邱瑞瑋','張睿样','邱雅鈴','羅美淇','盧允之'],
+  '第3組': ['邱瑞瑋','張睿样','邱雅鈴','蕭淑蓉','羅美淇','盧允之'],
   '第4組': ['曹雅茲','吳宗恒','邱致憲','周聖強','何英銘','劉鎧霆'],
   '第5組': ['趙翊帆','彭欣如','朱世祺','洪佑宜','陳庭漢','劉耿逢'],
   '第6組': ['張森雄','李佳家','許宏暐','李赫茗','顏瑋辰','王博翰'],
-  '第7組': ['練羿岑','林楷鈞','許哲文','陳萬裕','廖郁琪','蕭淑蓉'],
-  '第8組': ['廖羿為','謝佳恩','殷如蒔','洪梓承','賴佩玲','邱相勳'],
+  '第7組': ['練羿岑','林楷鈞','許哲文','陳萬裕','廖郁琪'],
+  '第8組': ['廖羿為','謝佳恩','殷如蒔','洪梓承','閻培貞'],
 };
-
-// 各組車隊名稱（與賽道網頁同一套）
-const TEAM_LABEL = {
-  '第1組': '超速！就派波力來扣車',
-  '第2組': '安全駕駛\u{1F698}等別人翻車\u{1F691}',
-  '第3組': '車太炫，快到看不見！',
-  '第4組': '引薦爆單\u{26A1}\u{FE0F}絕不翻車\u{1F3CE}\u{FE0F}',
-  '第5組': '專業賽車，引薦超車\u{1F680}',
-  '第6組': '\u{1F3CE}\u{FE0F} 車速無上限，引薦無極限',
-  '第7組': '車速在飆，引薦在燒',
-  '第8組': '車銀優，引薦我最優',
-};
-const slogan = g => TEAM_LABEL[g] || '';
 
 let selGroup = '', selMember = '', attendStatus = '';
 
@@ -527,9 +469,7 @@ const groupGrid = document.getElementById('groupGrid');
 Object.keys(groups).forEach(g => {
   const btn = document.createElement('button');
   btn.className = 'group-btn';
-  btn.innerHTML = '';
-  const gb = document.createElement('b'); gb.textContent = g; btn.appendChild(gb);
-  if (slogan(g)) { const ge = document.createElement('em'); ge.textContent = slogan(g); btn.appendChild(ge); }
+  btn.textContent = g;
   btn.onclick = () => {
     selGroup = g;
     document.querySelectorAll('.group-btn').forEach(b => b.classList.remove('selected'));
@@ -594,29 +534,12 @@ function setAttend(v) {
   document.getElementById('btn-' + v).className = 'attend-btn ' + cls;
 }
 
-let prevAmount = '';
-
-// 修改模式下，原本有金額卻被清空時，當場提醒
-function showAmountWarn(){
-  var box = document.getElementById('amtWarn');
-  if (!box) { return; }
-  var now = document.getElementById('f-amount').value.trim();
-  var wiped = editMode && prevAmount !== '' && prevAmount !== '0' && now === '';
-  box.textContent = wiped
-    ? '⚠ 你上次填的金額是 ' + Number(prevAmount).toLocaleString('en-US')
-      + '，現在是空白。直接送出會沿用原本的金額；真的要歸零請填 0。'
-    : '';
-  box.style.display = wiped ? 'block' : 'none';
-}
-
 function resetForm() {
   attendStatus = '';
   document.querySelectorAll('.attend-btn').forEach(b => b.className = 'attend-btn');
   ['f-oto','f-internal','f-external','f-amount','f-training','f-guest'].forEach(id => {
     document.getElementById(id).value = '';
   });
-  prevAmount = '';
-  showAmountWarn();
 }
 
 function showToast(msg, isError) {
@@ -663,7 +586,6 @@ let existingData = null;
 async function selectMode(mode) {
   if (mode === 'new') {
     editMode = false;
-    prevAmount = '';
     resetForm();
     goStep(3);
   } else {
@@ -675,8 +597,6 @@ async function selectMode(mode) {
     document.getElementById('f-internal').value = existingData.internal || '';
     document.getElementById('f-external').value = existingData.external || '';
     document.getElementById('f-amount').value = existingData.amount || '';
-    prevAmount = String(existingData.amount == null ? '' : existingData.amount).trim();
-    showAmountWarn();
     document.getElementById('f-training').value = existingData.training || '';
     document.getElementById('f-guest').value = existingData.guest || '';
     goStep(3);
@@ -734,29 +654,9 @@ async function loadStatus() {
   }
 }
 
-function markRaceEntryDone() {
-  const box = document.getElementById('raceEntry');
-  if (!box) { return; }
-  box.classList.add('done');
-  document.getElementById('raceTitle').textContent = '回報完成！';
-  document.getElementById('raceSub').textContent = '看看你這組跑到第幾名';
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
 async function submitForm() {
   if (!selGroup || !selMember) return showToast('請先選擇小組與姓名', true);
   if (!attendStatus) return showToast('請選擇出席狀況', true);
-
-  var amtEl = document.getElementById('f-amount');
-  var amtVal = amtEl.value.trim();
-  if (amtVal === '') {
-    var msg = (editMode && prevAmount !== '' && prevAmount !== '0')
-      ? '引薦金額是空白的。\n\n你上次填的是 ' + Number(prevAmount).toLocaleString('en-US')
-        + '，直接送出會沿用這個金額。\n\n要改成 0 請按「取消」回去填 0。'
-      : '引薦金額還沒填。\n\n本週沒有引薦金額請填 0，按「確定」我幫你填 0。';
-    if (!confirm(msg)) { amtEl.focus(); return; }
-    if (!(editMode && prevAmount !== '' && prevAmount !== '0')) { amtEl.value = '0'; }
-  }
 
   const payload = {
     week:     weekDate,
@@ -785,27 +685,14 @@ async function submitForm() {
   btn.className = 'submit-btn loading';
 
   try {
-    // 使用 no-cors 允許的 Content-Type；Apps Script 仍從 postData.contents 解析 JSON。
     await fetch(SHEET_URL, {
       method: 'POST',
       mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
-
-    // no-cors 看不到伺服器回應，所以改用「讀回來」確認真的存進去了。
-    btn.textContent = '確認中…';
-    const saved = await verifySaved(payload, prevAmount);
-    if (!saved) {
-      showToast('⚠ 沒有存進去，請再按一次送出', true);
-      return;
-    }
-
     showToast('✓ 回報成功！', false);
-    markRaceEntryDone();
     setTimeout(() => {
-      editMode = false;
-      prevAmount = '';
       resetForm();
       goStep(1);
       selGroup = ''; selMember = '';
@@ -818,40 +705,6 @@ async function submitForm() {
     btn.textContent = '送出回報';
     btn.className = 'submit-btn';
   }
-}
-
-// 比對本次送出的內容，避免把修改前的舊紀錄誤判成寫入成功。
-function matchesSaved(data, payload, keptAmount) {
-  if (!data || data.status !== 'ok' || data.attend !== payload.attend) { return false; }
-  const normalize = value => {
-    const text = String(value == null ? '' : value).trim();
-    const number = Number(text.replace(/,/g, ''));
-    return Number.isFinite(number) ? number : text;
-  };
-  return ['oto', 'internal', 'external', 'amount', 'training', 'guest'].every(key => {
-    const expected = key === 'amount' && payload.editMode && payload.amount === ''
-      ? keptAmount : payload[key];
-    return normalize(data[key]) === normalize(expected);
-  });
-}
-
-// 最多查 5 次，等待間隔共約 8 秒；每次查詢另設 5 秒逾時，避免按鈕一直卡住。
-async function verifySaved(payload, keptAmount) {
-  for (let i = 0; i < 5; i++) {
-    await new Promise(r => setTimeout(r, i === 0 ? 1200 : 1600));
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 5000);
-    try {
-      const url = SHEET_URL + '?action=get&week=' + encodeURIComponent(payload.week)
-                + '&name=' + encodeURIComponent(payload.name) + '&_=' + Date.now();
-      const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
-      if (!res.ok) { continue; }
-      const data = await res.json();
-      if (matchesSaved(data, payload, keptAmount)) { return true; }
-    } catch (e) { /* 網路不穩就再試一次 */ }
-    finally { clearTimeout(timeout); }
-  }
-  return false;
 }
 </script>
 </body>
