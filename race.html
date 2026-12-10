@@ -1450,8 +1450,8 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
     roster.sort(function(a,b){
       return (typeof b.s === "number" ? b.s : -1) - (typeof a.s === "number" ? a.s : -1);
     });
-    var W = 540, P = 24, headH = 144, thH = 32, rowH = 54, noteH = 60;
-    var H = headH + thH + roster.length * rowH + noteH;
+    var W = 540, P = 24, headH = 144, thH = 32, rowH = 54;
+    var H = headH + thH + roster.length * rowH + 8;
     var k = briefCanvas(W, H);
 
     var cnt = {g:0, y:0, r:0, b:0, n:0};
@@ -1483,18 +1483,6 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
       }
     });
 
-    var ny = y0 + thH + roster.length * rowH;
-    k.box(0, ny, W, noteH, "#FAFBFC");
-    k.box(P, ny, W - P*2, 1, "#D9DEE4");
-    var care = roster.filter(function(m){ return typeof m.s === "number"; })
-                     .sort(function(a,b){ return a.s - b.s; })[0];
-    if(care){
-      var cg = biggestGap(care);
-      k.txt("建議關心", P, ny + 36, "500 12.5px " + k.TC, "#68747F");
-      k.txt(care.n + "（" + lightOf(care).label + " " + care.s + " 分"
-          + (cg ? "，" + cg.item + " " + cg.tip : "") + "）",
-          P + 68, ny + 36, "13.5px " + k.TC, "#14181D");
-    }
     return k.cv;
   }
 
