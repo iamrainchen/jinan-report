@@ -546,8 +546,9 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
             <tbody id="rows"></tbody>
           </table>
         </div>
-        <div class="actions">
-          <button type="button" id="btnCopy">複製本週戰報</button>
+        <div class="lightpick" id="weekPick" style="margin-top:14px"></div>
+        <div class="actions briefbar">
+          <button type="button" id="btnWeek">下載本組週戰報</button>
           <button type="button" class="quiet" id="btnWeekAll">產生八組週戰報</button>
           <button type="button" class="quiet" id="btnReload">重新整理資料</button>
         </div>
@@ -1642,19 +1643,45 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
     return "jinan-lights-" + end[1] + end[2] + "-g" + g + ".png";
   }
 
-  function downloadBrief(){
-    var btn = document.getElementById("btnBrief");
-    var cv  = drawLightBrief(lightTeam);
-    var how = inAppBrowser() ? "none" : saveCanvas(cv, briefName(lightTeam, "light"));
+  function downloadBrief(kind){
+    var isWeek = kind === "week";
+    var team = isWeek ? weekTeam : lightTeam;
+    var btn = document.getElementById(isWeek ? "btnWeek" : "btnBrief");
+    var label = isWeek ? "下載本組週戰報" : "下載本組紅綠燈戰報";
+    var cv  = isWeek ? drawWeekBrief(team) : drawLightBrief(team);
+    var how = inAppBrowser() ? "none" : saveCanvas(cv, briefName(team, kind));
     // 不管哪條路走成功，都把圖留在畫面上：
     // 分享面板被關掉、或瀏覽器根本不給下載時，長按這張圖就能存。
-    showOneBrief(cv, lightTeam);
+    showOneBrief(cv, team, kind);
     btn.textContent = how === "share" ? "已開啟分享" : (how === "download" ? "已下載" : "請長按下方圖片");
-    setTimeout(function(){ btn.textContent = "下載本組紅綠燈戰報"; }, 2000);
+    setTimeout(function(){ btn.textContent = label; }, 2000);
   }
 
-  function showOneBrief(cv, teamId){
-    var wrap = document.getElementById("briefGrid");
+  // 週戰報的組別選擇
+  var weekTeam = null;
+  function renderWeekPick(){
+    var pick = document.getElementById("weekPick");
+    if(!pick){ return; }
+    var ids = Object.keys(RELAY_GROUPS);
+    if(!weekTeam || ids.indexOf(weekTeam) < 0){ weekTeam = lightTeam && ids.indexOf(lightTeam) >= 0 ? lightTeam : ids[0]; }
+    pick.textContent = "";
+    ids.forEach(function(id){
+      var b = document.createElement("button");
+      b.type = "button";
+      var bb = document.createElement("b"); bb.textContent = id;
+      b.appendChild(bb);
+      if(slogan(id)){
+        var bs = document.createElement("em"); bs.textContent = slogan(id);
+        b.appendChild(bs);
+      }
+      if(id === weekTeam){ b.className = "on"; }
+      b.onclick = function(){ weekTeam = id; renderWeekPick(); };
+      pick.appendChild(b);
+    });
+  }
+
+  function showOneBrief(cv, teamId, kind){
+    var wrap = document.getElementById(kind === "week" ? "weekGrid" : "briefGrid");
     if(!wrap){ return; }
     var url = cv.toDataURL("image/png");
     wrap.innerHTML = gridTip()
@@ -1665,7 +1692,7 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
     wrap.querySelector("img").src = url;
     wrap.querySelector(".cap span").textContent = teamId;
     var a = wrap.querySelector(".cap a");
-    a.href = url; a.download = briefName(teamId, "light");
+    a.href = url; a.download = briefName(teamId, kind);
     if(inAppBrowser()){ a.remove(); }
     else { bindSave(a, function(){ return cv; }, teamId, a.download); }
     wrap.scrollIntoView({ behavior:"smooth", block:"start" });
@@ -1804,6 +1831,7 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
     renderRules(lastWeek);
     renderLog(data);
     renderLights(lightTeam || (list.slice().sort(function(a,b){ return b.total-a.total; })[0] || {t:{}}).t.id);
+    renderWeekPick();
     var badge = document.getElementById("srcBadge");
     badge.className = "badge " + status.kind;
     badge.textContent = status.label;
@@ -1836,30 +1864,10 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
 
   document.getElementById("btnReload").addEventListener("click", loadData);
 
-  document.getElementById("btnBrief").addEventListener("click", downloadBrief);
+  document.getElementById("btnBrief").addEventListener("click", function(){ downloadBrief("light"); });
+  document.getElementById("btnWeek").addEventListener("click", function(){ downloadBrief("week"); });
   document.getElementById("btnBriefAll").addEventListener("click", function(){ showAllBriefs("light"); });
   document.getElementById("btnWeekAll").addEventListener("click", function(){ showAllBriefs("week"); });
-  document.getElementById("btnCopy").addEventListener("click", function(){
-    var list = window.__list || [], wk = window.__lastWeek;
-    var lines = ["【金安小組競賽】第 " + (wk ? wk.week : "-") + " 週戰報　" + (wk ? fmt(parseD(wk.date)) : "")];
-    var w = wk ? weightFor(wk.date) : null;
-    if(wk){ lines.push(monthRule(wk.date)); }
-    list.slice().sort(function(a,b){ return b.total - a.total; }).forEach(function(e, idx){
-      var r = e.last ? e.last.row : null;
-      lines.push("P" + (idx+1) + " " + e.t.name
-        + (slogan(e.t.id) ? "　" + slogan(e.t.id) : "") + "　總分 " + e.total.toFixed(1)
-        + "　本週 " + (e.last ? e.last.s.avg.toFixed(1) : "0") + " 分"
-        + (r ? "｜回報 " + r.report + "/" + e.last.size + "、出席 " + r.attend
-             + "、一對一 " + r.o2o + "、內部引薦 " + r.refIn + "、外部引薦 " + r.refOut
-             + "、金額 " + nf(r.amount) + "、培訓 " + r.train + "、來賓 " + r.guest : ""));
-    });
-    var txt = lines.join("\n");
-    var btn = this;
-    function done(){ btn.textContent = "已複製"; setTimeout(function(){ btn.textContent = "複製本週戰報"; }, 1600); }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(done, function(){ window.prompt("複製戰報：", txt); });
-    } else { window.prompt("複製戰報：", txt); }
-  });
 
   loadData();
 })();
