@@ -1575,6 +1575,36 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
 
   // 手機（iOS Safari、LINE 內建瀏覽器）會忽略 a.download，按了完全沒反應。
   // 順序：系統分享面板 → 傳統下載 → 把圖放到畫面上讓人長按儲存。
+  // LINE、FB、IG 等 App 內建瀏覽器不支援下載，只能長按圖片或改用手機瀏覽器開
+  function inAppBrowser(){ return /\bLine\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent || ""); }
+  function externalUrl(){
+    var u = location.href.split("#")[0];
+    return u + (u.indexOf("?") < 0 ? "?" : "&") + "openExternalBrowser=1";
+  }
+  function gridTip(){
+    if(inAppBrowser()){
+      return '<p class="gtip"><b>LINE 裡面不能直接下載</b>：長按圖片 →「儲存」或「分享」，'
+        + '或 <a href="' + externalUrl() + '">改用手機瀏覽器開啟</a> 再下載。</p>';
+    }
+    return '<p class="gtip"><b>電腦</b>：按圖片下方的「下載」。'
+      + '<b>手機</b>：按「下載」會開啟分享，可存到相簿或傳到 LINE；也可以長按圖片 →「儲存影像」。</p>';
+  }
+  // 卡片上「下載」：能分享就開分享面板（手機），否則照一般下載（電腦）
+  function bindSave(a, draw, id, name){
+    a.addEventListener("click", function(ev){
+      if(inAppBrowser()){ ev.preventDefault(); return; }
+      if(navigator.canShare){
+        try {
+          var file = new File([canvasBlob(draw(id))], name, { type:"image/png" });
+          if(navigator.canShare({ files:[file] })){
+            ev.preventDefault();
+            navigator.share({ files:[file] })["catch"](function(){});
+          }
+        } catch(e){}
+      }
+    });
+  }
+
   function saveCanvas(cv, name){
     var blob = canvasBlob(cv);
 
@@ -1615,7 +1645,7 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
   function downloadBrief(){
     var btn = document.getElementById("btnBrief");
     var cv  = drawLightBrief(lightTeam);
-    var how = saveCanvas(cv, briefName(lightTeam, "light"));
+    var how = inAppBrowser() ? "none" : saveCanvas(cv, briefName(lightTeam, "light"));
     // 不管哪條路走成功，都把圖留在畫面上：
     // 分享面板被關掉、或瀏覽器根本不給下載時，長按這張圖就能存。
     showOneBrief(cv, lightTeam);
@@ -1626,11 +1656,8 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
   function showOneBrief(cv, teamId){
     var wrap = document.getElementById("briefGrid");
     if(!wrap){ return; }
-    [].forEach.call(wrap.querySelectorAll("img"), function(im){
-      try { URL.revokeObjectURL(im.src); } catch(e){}
-    });
-    var url = URL.createObjectURL(canvasBlob(cv));
-    wrap.innerHTML = '<p class="gtip"><b>手機</b>：長按下面這張圖 →「儲存影像」，或直接分享到 LINE。</p>'
+    var url = cv.toDataURL("image/png");
+    wrap.innerHTML = gridTip()
       + '<div class="briefcards"><div class="briefcard">'
       + '<img alt="' + teamId + ' 戰報"><div class="cap"><span></span><a>下載</a></div>'
       + '</div></div>';
@@ -1639,6 +1666,8 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
     wrap.querySelector(".cap span").textContent = teamId;
     var a = wrap.querySelector(".cap a");
     a.href = url; a.download = briefName(teamId, "light");
+    if(inAppBrowser()){ a.remove(); }
+    else { bindSave(a, function(){ return cv; }, teamId, a.download); }
     wrap.scrollIntoView({ behavior:"smooth", block:"start" });
   }
 
@@ -1653,14 +1682,7 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
     var ids = Object.keys(curSet().teams);
     btn.disabled = true;
     btn.textContent = "產生中…";
-    // 釋放上一輪的圖片，避免重複按住記憶體
-    [].forEach.call(wrap.querySelectorAll("img"), function(im){
-      try { URL.revokeObjectURL(im.src); } catch(e){}
-    });
-
-    wrap.innerHTML = '<p class="gtip">八張都畫好了。<b>電腦</b>：按各張下方的「下載」。'
-      + '<b>手機</b>：長按圖片 →「儲存影像」或直接分享到 LINE。</p>'
-      + '<div class="briefcards"></div>';
+    wrap.innerHTML = gridTip() + '<div class="briefcards"></div>';
     wrap.hidden = false;
     var box = wrap.querySelector(".briefcards");
 
@@ -1677,13 +1699,10 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
       var a  = document.createElement("a");
       a.download = briefName(id, kind); a.textContent = "下載";
       cap.appendChild(nm);
-      if(navigator.canShare){
-        var sh = document.createElement("button");
-        sh.type = "button"; sh.className = "sharebtn"; sh.textContent = "分享";
-        sh.addEventListener("click", function(){ saveCanvas(draw(id), briefName(id, kind)); });
-        cap.appendChild(sh);
+      if(!inAppBrowser()){
+        bindSave(a, draw, id, a.download);
+        cap.appendChild(a);
       }
-      cap.appendChild(a);
       card.appendChild(img); card.appendChild(cap);
       box.appendChild(card);
       return { img:img, a:a };
@@ -1691,11 +1710,10 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
 
     ids.forEach(function(id, i){
       setTimeout(function(){
-        draw(id).toBlob(function(blob){
-          var url = URL.createObjectURL(blob);
-          slots[i].img.src = url;
-          slots[i].a.href  = url;
-        }, "image/png");
+        // 用 data URL：LINE 等內建瀏覽器長按 blob 圖片存不下來
+        var url = draw(id).toDataURL("image/png");
+        slots[i].img.src = url;
+        slots[i].a.href  = url;
 
         if(i === ids.length - 1){
           setTimeout(function(){
