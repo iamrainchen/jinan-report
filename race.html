@@ -1313,8 +1313,35 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
     return (curSet().teams[teamId] || []).slice();
   }
 
-  // 週戰報：接龍名冊裡已不在會的人（名冊改好後清空即可）
-  var WEEK_ROSTER_REMOVE = ["賴佩玲"];
+  // 週戰報組員名單以接龍頁 relay.html 的 groups 為準。
+  // 頁面載入時會去讀 relay.html，讀不到才用下面這份備份。
+  var RELAY_GROUPS = {
+    "第一組": ["徐凡雅","陳宥寧","胡哲維","洪岳裕","陳鳳琴","曹宗瑋"],
+    "第二組": ["張舜文","劉芯怡","陳芊妤","陳炯霖","許雯涵","周㤄忻"],
+    "第三組": ["邱瑞瑋","張睿样","邱雅鈴","羅美淇","盧允之"],
+    "第四組": ["曹雅茲","吳宗恒","邱致憲","周聖強","何英銘","劉鎧霆"],
+    "第五組": ["趙翊帆","彭欣如","朱世祺","洪佑宜","陳庭漢","劉耿逢"],
+    "第六組": ["張森雄","李佳家","許宏暐","李赫茗","顏瑋辰","王博翰"],
+    "第七組": ["練羿岑","林楷鈞","許哲文","陳萬裕","廖郁琪","蕭淑蓉"],
+    "第八組": ["廖羿為","謝佳恩","殷如蒔","洪梓承","閻培貞","邱相勳"]
+  };
+  function loadRelayGroups(){
+    var CN = ["","一","二","三","四","五","六","七","八","九","十"];
+    fetch("relay.html", {cache:"no-store"})
+      .then(function(r){ return r.text(); })
+      .then(function(t){
+        var m = t.match(/const\s+groups\s*=\s*\{([\s\S]*?)\};/);
+        if(!m){ return; }
+        var out = {}, re = /['"]第(\d+)組['"]\s*:\s*\[([^\]]*)\]/g, g;
+        while((g = re.exec(m[1]))){
+          var names = (g[2].match(/['"]([^'"]+)['"]/g) || []).map(function(s){ return s.slice(1, -1); });
+          if(names.length){ out["第" + (CN[+g[1]] || g[1]) + "組"] = names; }
+        }
+        if(Object.keys(out).length){ RELAY_GROUPS = out; }
+      })
+      .catch(function(){});
+  }
+  loadRelayGroups();
 
   function wan(n){
     if(!n){ return "—"; }
@@ -1433,19 +1460,15 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
   }
 
   /* ---------- 週戰報（每週，照接龍） ---------- */
-  function weekRoster(teamId, wk){
-    var names = ((wk && wk.rosters && wk.rosters[teamId]) || []).slice();
-    (wk && wk.members ? wk.members : []).forEach(function(m){
-      if(m.team === teamId && names.indexOf(m.n) < 0){ names.push(m.n); }
-    });
-    return names.filter(function(n){ return WEEK_ROSTER_REMOVE.indexOf(n) < 0; });
+  function weekRoster(teamId){
+    return (RELAY_GROUPS[teamId] || []).slice();
   }
 
   function drawWeekBrief(teamId){
     var wk = window.__lastWeek, mem = weekMembers(wk);
     var list = window.__list || [];
     var ent = list.filter(function(e){ return e.t.id === teamId; })[0];
-    var names = weekRoster(teamId, wk);
+    var names = weekRoster(teamId);
     var rep = names.filter(function(n){ return mem[n]; });
     var miss = names.filter(function(n){ return !mem[n]; });
     names = rep.concat(miss);
@@ -1462,7 +1485,7 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
     var rank = list.slice().sort(function(a,b){
       return (b.last ? b.last.s.avg : 0) - (a.last ? a.last.s.avg : 0);
     }).indexOf(ent) + 1;
-    var full = ent && ent.last && ent.last.row && ent.last.row.report >= ent.last.size;
+    var full = names.length > 0 && miss.length === 0;
     k.box(0, headH, W, bandH, full ? "#E7F6F1" : "#FDECEA");
     k.txt("本週 " + avg.toFixed(1) + " 分", P, headH + 23, "700 16px " + k.TC, "#14181D");
     k.txt("本週第 " + (rank || "—") + " 名　總分 " + (ent ? ent.total.toFixed(1) : "0"),
