@@ -1327,7 +1327,7 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
   };
   function loadRelayGroups(){
     var CN = ["","一","二","三","四","五","六","七","八","九","十"];
-    fetch("relay.html", {cache:"no-store"})
+    return fetch("relay.html", {cache:"no-store"})
       .then(function(r){ return r.text(); })
       .then(function(t){
         var m = t.match(/const\s+groups\s*=\s*\{([\s\S]*?)\};/);
@@ -1341,7 +1341,46 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
       })
       .catch(function(){});
   }
-  loadRelayGroups();
+  var relayReady = loadRelayGroups();
+
+  // 分組以 relay.html 為準：從 RELAY_FROM 這一週起，各組人數、回報數、
+  // 全組完成接龍，都依 relay.html 的名單重新計算（更早的週次維持原本算法）。
+  var RELAY_FROM = "2026-12-11";
+  function applyRelay(data){
+    var team = {}, unknown = {};
+    Object.keys(RELAY_GROUPS).forEach(function(t){
+      RELAY_GROUPS[t].forEach(function(n){ team[n] = t; });
+    });
+    data.weeks.forEach(function(wk){
+      if(wk.date < RELAY_FROM || !wk.members){ return; }
+      var agg = {};
+      data.teams.forEach(function(t){
+        agg[t.id] = { team:t.id, report:0, attend:0, o2o:0, refIn:0, refOut:0,
+                      biz:0, train:0, guest:0, amount:0 };
+      });
+      wk.members.forEach(function(m){
+        var t = team[m.n];
+        if(!t || !agg[t]){ unknown[m.n] = 1; return; }
+        var a = agg[t];
+        a.report += 1;
+        ["attend","o2o","refIn","refOut","train","guest","amount"].forEach(function(k){ a[k] += (m[k] || 0); });
+        if((m.amount || 0) > 0){ a.biz += 1; }
+        m.team = t;
+      });
+      wk.rows = data.teams.map(function(t){ return agg[t.id]; });
+      wk.sizes = {}; wk.rosters = {};
+      Object.keys(RELAY_GROUPS).forEach(function(t){
+        wk.sizes[t] = RELAY_GROUPS[t].length;
+        wk.rosters[t] = RELAY_GROUPS[t].slice();
+      });
+    });
+    data.teams.forEach(function(t){
+      if(RELAY_GROUPS[t.id]){ t.size = RELAY_GROUPS[t.id].length; }
+    });
+    // 後端名冊的警告不再適用，只留 relay.html 名單查不到的人
+    data.warnings = Object.keys(unknown).map(function(n){ return "接龍名單查無：" + n; });
+    return data;
+  }
 
   function wan(n){
     if(!n){ return "—"; }
@@ -1774,10 +1813,11 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
     document.getElementById("srcBadge").className = "badge";
     document.getElementById("srcBadge").textContent = "載入中";
     document.getElementById("srcText").textContent = "正在向接龍表單取資料…";
-    fetch(API, {cache:"no-store"})
+    relayReady.then(function(){ return fetch(API, {cache:"no-store"}); }, function(){ return fetch(API, {cache:"no-store"}); })
       .then(function(r){ return r.json(); })
       .then(function(d){
         if(!d || !d.teams || !d.weeks){ throw new Error("格式不符"); }
+        applyRelay(d);
         var msg = "資料更新時間 " + (d.updated || "—");
         if(d.warnings && d.warnings.length){ msg += "　⚠ " + d.warnings.join("；"); }
         render(d, { kind:"live", label:"已連線", text:msg });
