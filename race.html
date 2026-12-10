@@ -1307,24 +1307,9 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
     return out;
   }
 
-  // 接龍名冊還沒更新前，在這裡修正組長版卡片的組員（名冊改好後清空即可）。
-  var ROSTER_FIX = {
-    "第八組": { remove:["賴佩玲"], add:["閻培貞"] }
-  };
-
-  // 戰報採用該週競賽名冊；PALMS 資料僅補充燈號，不決定誰應回報。
+  // 戰報組員名單以 PALMS 紅綠燈報表（LIGHTS）為準。
   function competitionRoster(teamId, wk){
-    var lights = curSet().teams[teamId] || [];
-    var names = wk && wk.rosters && wk.rosters[teamId];
-    if(!names){ return lights; }
-    var fx = ROSTER_FIX[teamId];
-    if(fx){
-      names = names.filter(function(n){ return (fx.remove || []).indexOf(n) < 0; });
-      (fx.add || []).forEach(function(n){ if(names.indexOf(n) < 0){ names.push(n); } });
-    }
-    return names.map(function(name){
-      return lights.filter(function(m){ return m.n === name; })[0] || { n:name, s:null };
-    });
+    return (curSet().teams[teamId] || []).slice();
   }
 
   function wan(n){
