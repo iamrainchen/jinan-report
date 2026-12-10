@@ -1384,8 +1384,6 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
     var head = ok ? ("全組 " + roster.length + "/" + roster.length + " 完成回報")
                   : ("還有 " + miss.length + " 位沒回報");
     txt(head, P, headH + 23, "700 16px " + TC, ok ? "#0B6B55" : "#A32218");
-    txt(ok ? "＋5 分已入帳" : "全組完成可以 +5 分",
-        W - P, headH + 23, "12px " + TC, ok ? "#3F8C77" : "#C2645C", "right");
     txt(ok ? "本週接龍已經收齊" : miss.map(function(m){ return m.n; }).join("、"),
         P, headH + 41, "500 13px " + TC, ok ? "#3F8C77" : "#A32218");
 
