@@ -548,8 +548,10 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
         </div>
         <div class="actions">
           <button type="button" id="btnCopy">複製本週戰報</button>
+          <button type="button" class="quiet" id="btnWeekAll">產生八組週戰報</button>
           <button type="button" class="quiet" id="btnReload">重新整理資料</button>
         </div>
+        <div class="briefgrid" id="weekGrid" hidden></div>
       </div>
     </div>
 
@@ -571,9 +573,8 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
         </div>
         <div class="detailbox" id="lightDetail" hidden></div>
         <div class="actions briefbar">
-          <button type="button" id="btnBrief">下載本組戰報</button>
-          <button type="button" class="quiet" id="btnBriefAll">產生八組戰報</button>
-          <span class="briefnote">給組長的 PNG：每位組員本週做了什麼、誰該被關心</span>
+          <button type="button" id="btnBrief">下載本組紅綠燈戰報</button>
+          <button type="button" class="quiet" id="btnBriefAll">產生八組紅綠燈戰報</button>
         </div>
         <div class="briefgrid" id="briefGrid" hidden></div>
         <p class="meta">資料來自 BNI PALMS 紅綠燈報表，統計區間 <span id="lightPeriod2">—</span>，與賽道分數分開計算、不互相影響。目前組員若沒有該期報表資料，會顯示「尚無資料」。點上方「計時儀表板」的任一組也可以切換。</p>
@@ -1312,6 +1313,9 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
     return (curSet().teams[teamId] || []).slice();
   }
 
+  // 週戰報：接龍名冊裡已不在會的人（名冊改好後清空即可）
+  var WEEK_ROSTER_REMOVE = ["賴佩玲"];
+
   function wan(n){
     if(!n){ return "—"; }
     return n >= 10000 ? (Math.round(n/1000)/10) + "萬" : nf(n);
@@ -1333,105 +1337,179 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
     return { item:r.k, tip:tip, gain:"+" + gain };
   }
 
-  function drawBrief(teamId){
-    var lastWeek = window.__lastWeek, mem = weekMembers(lastWeek);
-    var roster = competitionRoster(teamId, lastWeek);
-    var ent = (window.__list || []).filter(function(e){ return e.t.id === teamId; })[0];
-    var color = ent ? COLORS[ent.i % COLORS.length] : "#14181D";
-
-    // 直式、約 1080×1200，LINE 對話框裡看得清楚
-    var W = 540, P = 24, S = 2;
-    var headH = 144, bandH = 0, thH = 32, rowH = 54, noteH = 92;
-    var H = headH + bandH + thH + roster.length * rowH + noteH;
-
-    var cv = document.createElement("canvas");
+  // 共用：建立畫布與畫筆
+  function briefCanvas(W, H){
+    var S = 2, cv = document.createElement("canvas");
     cv.width = W * S; cv.height = H * S;
     var x = cv.getContext("2d");
     x.scale(S, S);
     x.textBaseline = "alphabetic";
-    var TC = '"Noto Sans TC","Microsoft JhengHei",sans-serif';
-    var SC = '"Saira Condensed","Arial Narrow",sans-serif';
-    function txt(t, px, py, font, fill, align){
-      x.font = font; x.fillStyle = fill; x.textAlign = align || "left";
-      x.fillText(String(t), px, py);
-    }
-    function box(px, py, pw, ph, fill){ x.fillStyle = fill; x.fillRect(px, py, pw, ph); }
-    function dot(px, py, fill){
-      x.beginPath(); x.arc(px, py, 5, 0, Math.PI*2); x.fillStyle = fill; x.fill();
-    }
+    var k = {
+      cv:cv, x:x,
+      TC:'"Noto Sans TC","Microsoft JhengHei",sans-serif',
+      SC:'"Saira Condensed","Arial Narrow",sans-serif',
+      txt:function(t, px, py, font, fill, align){
+        x.font = font; x.fillStyle = fill; x.textAlign = align || "left";
+        x.fillText(String(t), px, py);
+      },
+      box:function(px, py, pw, ph, fill){ x.fillStyle = fill; x.fillRect(px, py, pw, ph); },
+      dot:function(px, py, fill){
+        x.beginPath(); x.arc(px, py, 5, 0, Math.PI*2); x.fillStyle = fill; x.fill();
+      }
+    };
+    k.box(0, 0, W, H, "#FFFFFF");
+    return k;
+  }
+  function teamColor(teamId){
+    var ent = (window.__list || []).filter(function(e){ return e.t.id === teamId; })[0];
+    return ent ? COLORS[ent.i % COLORS.length] : "#14181D";
+  }
+  function briefHead(k, W, P, title, right, teamId, count, line3){
+    var color = teamColor(teamId);
+    k.box(0, 0, W, 38, "#14181D");
+    k.txt(title, P, 24, "500 13.5px " + k.TC, "#FFFFFF");
+    k.txt(right, W - P, 24, "12.5px " + k.TC, "#B6C0C9", "right");
+    k.box(P, 58, 7, 26, color);
+    k.txt(teamId, P + 17, 81, "700 24px " + k.TC, "#14181D");
+    k.txt("組員 " + count + " 人", W - P, 81, "12.5px " + k.TC, "#68747F", "right");
+    if(slogan(teamId)){ k.txt(slogan(teamId), P + 17, 99, "500 13px " + k.TC, "#68747F"); }
+    if(line3){ k.txt(line3, P, 123, "12px " + k.TC, "#68747F"); }
+    k.box(0, 141, W, 3, color);
+  }
+  var DOT = { g:"#0F8A6E", y:"#D2860F", r:"#C8102E", b:"#1B2026", n:"#C8D0D8" };
 
-    box(0, 0, W, H, "#FFFFFF");
+  /* ---------- 紅綠燈戰報（每月，照 PALMS 紅綠燈 Excel） ---------- */
+  function drawLightBrief(teamId){
+    var set = curSet(), roster = competitionRoster(teamId);
+    roster.sort(function(a,b){
+      return (typeof b.s === "number" ? b.s : -1) - (typeof a.s === "number" ? a.s : -1);
+    });
+    var W = 540, P = 24, headH = 144, thH = 32, rowH = 54, noteH = 60;
+    var H = headH + thH + roster.length * rowH + noteH;
+    var k = briefCanvas(W, H);
 
-    // 標題
-    box(0, 0, W, 38, "#14181D");
-    txt("金安小組競賽 · 組長版", P, 24, "500 13.5px " + TC, "#FFFFFF");
-    txt("第 " + (lastWeek ? lastWeek.week : 0) + " 週 · "
-        + (lastWeek ? fmt(parseD(lastWeek.date)) : "—"), W - P, 24, "12.5px " + TC, "#B6C0C9", "right");
+    var cnt = {g:0, y:0, r:0, b:0, n:0};
+    roster.forEach(function(m){ cnt[lightOf(m).k]++; });
+    var sum = "綠燈 " + cnt.g + "　黃燈 " + cnt.y + "　紅燈 " + cnt.r + "　黑燈 " + cnt.b
+            + (cnt.n ? "　尚無資料 " + cnt.n : "");
+    briefHead(k, W, P, "金安小組競賽 · 紅綠燈戰報", set.period, teamId, roster.length, sum);
 
-    box(P, 58, 7, 26, color);
-    txt(teamId, P + 17, 81, "700 24px " + TC, "#14181D");
-    txt("組員 " + roster.length + " 人", W - P, 81, "12.5px " + TC, "#68747F", "right");
-    if(slogan(teamId)){
-      txt(slogan(teamId), P + 17, 99, "500 13px " + TC, "#68747F");
-    }
-    if(lastWeek){ txt(monthRule(lastWeek.date), P, 123, "12px " + TC, "#68747F"); }
-    box(0, headH - 3, W, 3, color);
+    var cx = { nm:P, lt:P + 96, gp:P + 170 };
+    var y0 = headH;
+    k.txt("姓名", cx.nm, y0 + 21, "11.5px " + k.TC, "#8D98A2");
+    k.txt("燈號", cx.lt, y0 + 21, "11.5px " + k.TC, "#8D98A2");
+    k.txt("最大缺口（再進一階）", cx.gp, y0 + 21, "11.5px " + k.TC, "#8D98A2");
+    k.box(P, y0 + thH - 1, W - P*2, 1, "#D9DEE4");
 
-    // 表頭
-    var cx = { nm:P, wk:P + 80, lt:P + 236, gp:P + 296 };
-    var y0 = headH + bandH;
-    txt("姓名", cx.nm, y0 + 21, "11.5px " + TC, "#8D98A2");
-    txt("本週 1對1｜內／外｜金額", cx.wk, y0 + 21, "11.5px " + TC, "#8D98A2");
-    txt("燈號", cx.lt, y0 + 21, "11.5px " + TC, "#8D98A2");
-    txt("最大缺口", cx.gp, y0 + 21, "11.5px " + TC, "#8D98A2");
-    box(P, y0 + thH - 1, W - P*2, 1, "#D9DEE4");
-
-    var DOT = { g:"#0F8A6E", y:"#D2860F", r:"#C8102E", b:"#1B2026", n:"#C8D0D8" };
     roster.forEach(function(m, i){
-      var ry = y0 + thH + i * rowH, d = mem[m.n], L = lightOf(m), g = biggestGap(m);
-      if(i){ box(P, ry, W - P*2, 1, "#EBEFF3"); }
+      var ry = y0 + thH + i * rowH, L = lightOf(m), g = biggestGap(m);
+      if(i){ k.box(P, ry, W - P*2, 1, "#EBEFF3"); }
       var base = ry + 34;
-      txt(m.n, cx.nm, base, "500 16px " + TC, "#14181D");
-      if(d){
-        txt(d.o2o, cx.wk, base, "700 16px " + SC, "#3C474F");
-        txt(d.refIn + "/" + d.refOut, cx.wk + 34, base, "700 16px " + SC, "#3C474F");
-        txt(wan(d.amount), cx.wk + 88, base, "700 16px " + SC, "#3C474F");
-      } else {
-        txt("—", cx.wk, base, "700 16px " + SC, "#B6C0C9");
-      }
-      dot(cx.lt + 5, base - 6, DOT[L.k]);
-      txt(typeof m.s === "number" ? m.s : "—", cx.lt + 17, base, "700 17px " + SC, "#14181D");
+      k.txt(m.n, cx.nm, base, "500 16px " + k.TC, "#14181D");
+      k.dot(cx.lt + 5, base - 6, DOT[L.k]);
+      k.txt(typeof m.s === "number" ? m.s : "—", cx.lt + 17, base, "700 17px " + k.SC, "#14181D");
       if(g){
-        txt(g.item + "　" + g.tip, cx.gp, base, "13px " + TC, "#3C474F");
-        txt(g.gain, W - P, base, "700 15px " + SC, "#C8102E", "right");
+        k.txt(g.item + "　" + g.tip, cx.gp, base, "13px " + k.TC, "#3C474F");
+        k.txt(g.gain, W - P, base, "700 15px " + k.SC, "#C8102E", "right");
       } else {
-        txt(typeof m.s === "number" ? "各項已達上限" : "新進，尚無資料",
-            cx.gp, base, "13px " + TC, "#8D98A2");
+        k.txt(typeof m.s === "number" ? "各項已達上限" : "尚無資料",
+              cx.gp, base, "13px " + k.TC, "#8D98A2");
       }
     });
 
-    // 底部
     var ny = y0 + thH + roster.length * rowH;
-    box(0, ny, W, noteH, "#FAFBFC");
-    box(P, ny, W - P*2, 1, "#D9DEE4");
-    var star = null, bestAmt = 0;
-    roster.forEach(function(m){
-      var d = mem[m.n];
-      if(d && d.amount > bestAmt){ bestAmt = d.amount; star = m.n; }
-    });
+    k.box(0, ny, W, noteH, "#FAFBFC");
+    k.box(P, ny, W - P*2, 1, "#D9DEE4");
     var care = roster.filter(function(m){ return typeof m.s === "number"; })
                      .sort(function(a,b){ return a.s - b.s; })[0];
-    txt("本週亮點", P, ny + 32, "500 12.5px " + TC, "#68747F");
-    txt(star ? star + "　引薦金額 " + wan(bestAmt) : "本週尚無引薦金額",
-        P + 68, ny + 32, "13.5px " + TC, "#14181D");
     if(care){
       var cg = biggestGap(care);
-      txt("建議關心", P, ny + 64, "500 12.5px " + TC, "#68747F");
-      txt(care.n + "（" + lightOf(care).label + " " + care.s + " 分"
+      k.txt("建議關心", P, ny + 36, "500 12.5px " + k.TC, "#68747F");
+      k.txt(care.n + "（" + lightOf(care).label + " " + care.s + " 分"
           + (cg ? "，" + cg.item + " " + cg.tip : "") + "）",
-          P + 68, ny + 64, "13.5px " + TC, "#14181D");
+          P + 68, ny + 36, "13.5px " + k.TC, "#14181D");
     }
-    return cv;
+    return k.cv;
+  }
+
+  /* ---------- 週戰報（每週，照接龍） ---------- */
+  function weekRoster(teamId, wk){
+    var names = ((wk && wk.rosters && wk.rosters[teamId]) || []).slice();
+    (wk && wk.members ? wk.members : []).forEach(function(m){
+      if(m.team === teamId && names.indexOf(m.n) < 0){ names.push(m.n); }
+    });
+    return names.filter(function(n){ return WEEK_ROSTER_REMOVE.indexOf(n) < 0; });
+  }
+
+  function drawWeekBrief(teamId){
+    var wk = window.__lastWeek, mem = weekMembers(wk);
+    var list = window.__list || [];
+    var ent = list.filter(function(e){ return e.t.id === teamId; })[0];
+    var names = weekRoster(teamId, wk);
+    var rep = names.filter(function(n){ return mem[n]; });
+    var miss = names.filter(function(n){ return !mem[n]; });
+    names = rep.concat(miss);
+
+    var W = 540, P = 24, headH = 144, bandH = 50, thH = 32, rowH = 46, noteH = 60;
+    var H = headH + bandH + thH + names.length * rowH + noteH;
+    var k = briefCanvas(W, H);
+    briefHead(k, W, P, "金安小組競賽 · 週戰報",
+      "第 " + (wk ? wk.week : 0) + " 週 · " + (wk ? fmt(parseD(wk.date)) : "—"),
+      teamId, names.length, wk ? monthRule(wk.date) : "");
+
+    // 本週成績
+    var avg = ent && ent.last ? ent.last.s.avg : 0;
+    var rank = list.slice().sort(function(a,b){
+      return (b.last ? b.last.s.avg : 0) - (a.last ? a.last.s.avg : 0);
+    }).indexOf(ent) + 1;
+    var full = ent && ent.last && ent.last.row && ent.last.row.report >= ent.last.size;
+    k.box(0, headH, W, bandH, full ? "#E7F6F1" : "#FDECEA");
+    k.txt("本週 " + avg.toFixed(1) + " 分", P, headH + 23, "700 16px " + k.TC, "#14181D");
+    k.txt("本週第 " + (rank || "—") + " 名　總分 " + (ent ? ent.total.toFixed(1) : "0"),
+          W - P, headH + 23, "500 13px " + k.TC, "#3C474F", "right");
+    k.txt(full ? "全組完成接龍 +" + FULL_RELAY + " 點"
+               : "回報 " + rep.length + "/" + names.length + "，還沒回報：" + miss.join("、"),
+          P, headH + 41, "500 13px " + k.TC, full ? "#0B6B55" : "#A32218");
+
+    var cols = [["出席","attend"],["1對1","o2o"],["內引","refIn"],["外引","refOut"],
+                ["培訓","train"],["來賓","guest"]];
+    var y0 = headH + bandH, cx0 = P + 92, cw = 44, amtX = W - P;
+    k.txt("姓名", P, y0 + 21, "11.5px " + k.TC, "#8D98A2");
+    cols.forEach(function(c, j){
+      k.txt(c[0], cx0 + j * cw, y0 + 21, "11.5px " + k.TC, "#8D98A2", "center");
+    });
+    k.txt("金額", amtX, y0 + 21, "11.5px " + k.TC, "#8D98A2", "right");
+    k.box(P, y0 + thH - 1, W - P*2, 1, "#D9DEE4");
+
+    names.forEach(function(n, i){
+      var ry = y0 + thH + i * rowH, d = mem[n];
+      if(!d){ k.box(0, ry, W, rowH, "#FFF8F7"); }
+      if(i){ k.box(P, ry, W - P*2, 1, "#EBEFF3"); }
+      var base = ry + 30;
+      k.txt(n, P, base, "500 16px " + k.TC, "#14181D");
+      if(d){
+        cols.forEach(function(c, j){
+          var v = d[c[1]] || 0;
+          k.txt(v, cx0 + j * cw, base, "700 16px " + k.SC, v ? "#3C474F" : "#C8D0D8", "center");
+        });
+        k.txt(wan(d.amount), amtX, base, "700 16px " + k.SC, d.amount ? "#3C474F" : "#C8D0D8", "right");
+      } else {
+        k.txt("尚未回報", cx0 - 10, base, "500 14px " + k.TC, "#C8102E");
+      }
+    });
+
+    var ny = y0 + thH + names.length * rowH;
+    k.box(0, ny, W, noteH, "#FAFBFC");
+    k.box(P, ny, W - P*2, 1, "#D9DEE4");
+    var star = null, bestAmt = 0;
+    names.forEach(function(n){
+      var d = mem[n];
+      if(d && d.amount > bestAmt){ bestAmt = d.amount; star = n; }
+    });
+    k.txt("本週亮點", P, ny + 36, "500 12.5px " + k.TC, "#68747F");
+    k.txt(star ? star + "　引薦金額 " + wan(bestAmt) : "本週尚無引薦金額",
+          P + 68, ny + 36, "13.5px " + k.TC, "#14181D");
+    return k.cv;
   }
 
   // canvas → Blob，同步版本。
@@ -1471,24 +1549,28 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
     return "none";
   }
 
-  function briefName(teamId){
+  function briefName(teamId, kind){
     // 檔名用半形英數，避免不同裝置／通訊軟體轉檔時變成亂碼或 download.png
-    var w = window.__lastWeek;
     var ids = Object.keys(curSet().teams);
     var g = ids.indexOf(teamId) + 1;
-    var d = w ? fmt(parseD(w.date)).replace("/", "") : "0000";
-    return "jinan-brief-" + d + "-g" + g + ".png";
+    if(kind === "week"){
+      var w = window.__lastWeek;
+      var d = w ? fmt(parseD(w.date)).replace("/", "") : "0000";
+      return "jinan-week-" + d + "-g" + g + ".png";
+    }
+    var end = (curSet().period.match(/(\d{4})\/(\d{2})\/\d{2}\s*（/) || [0,"0000","00"]);
+    return "jinan-lights-" + end[1] + end[2] + "-g" + g + ".png";
   }
 
   function downloadBrief(){
     var btn = document.getElementById("btnBrief");
-    var cv  = drawBrief(lightTeam);
-    var how = saveCanvas(cv, briefName(lightTeam));
+    var cv  = drawLightBrief(lightTeam);
+    var how = saveCanvas(cv, briefName(lightTeam, "light"));
     // 不管哪條路走成功，都把圖留在畫面上：
     // 分享面板被關掉、或瀏覽器根本不給下載時，長按這張圖就能存。
     showOneBrief(cv, lightTeam);
     btn.textContent = how === "share" ? "已開啟分享" : (how === "download" ? "已下載" : "請長按下方圖片");
-    setTimeout(function(){ btn.textContent = "下載本組戰報"; }, 2000);
+    setTimeout(function(){ btn.textContent = "下載本組紅綠燈戰報"; }, 2000);
   }
 
   function showOneBrief(cv, teamId){
@@ -1506,15 +1588,17 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
     wrap.querySelector("img").src = url;
     wrap.querySelector(".cap span").textContent = teamId;
     var a = wrap.querySelector(".cap a");
-    a.href = url; a.download = briefName(teamId);
+    a.href = url; a.download = briefName(teamId, "light");
     wrap.scrollIntoView({ behavior:"smooth", block:"start" });
   }
 
   // 瀏覽器只允許一次點擊下載一個檔案，連續八次會被擋掉（只存到第一張）。
   // 改成一次把八張畫出來排在頁面上，各自有下載鈕；手機長按圖片也能直接存檔或分享到 LINE。
-  function showAllBriefs(){
-    var btn  = document.getElementById("btnBriefAll");
-    var wrap = document.getElementById("briefGrid");
+  function showAllBriefs(kind){
+    var isWeek = kind === "week";
+    var draw = isWeek ? drawWeekBrief : drawLightBrief;
+    var btn  = document.getElementById(isWeek ? "btnWeekAll" : "btnBriefAll");
+    var wrap = document.getElementById(isWeek ? "weekGrid" : "briefGrid");
     if(!wrap){ return; }
     var ids = Object.keys(curSet().teams);
     btn.disabled = true;
@@ -1526,9 +1610,9 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
 
     wrap.innerHTML = '<p class="gtip">八張都畫好了。<b>電腦</b>：按各張下方的「下載」。'
       + '<b>手機</b>：長按圖片 →「儲存影像」或直接分享到 LINE。</p>'
-      + '<div class="briefcards" id="briefCards"></div>';
+      + '<div class="briefcards"></div>';
     wrap.hidden = false;
-    var box = document.getElementById("briefCards");
+    var box = wrap.querySelector(".briefcards");
 
     // 先照順序把八個位子排好，再逐一填圖；
     // toBlob 是非同步的，先建位子才不會變成誰先畫完誰排前面。
@@ -1541,12 +1625,12 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
       cap.className = "cap";
       var nm = document.createElement("span"); nm.textContent = id;
       var a  = document.createElement("a");
-      a.download = briefName(id); a.textContent = "下載";
+      a.download = briefName(id, kind); a.textContent = "下載";
       cap.appendChild(nm);
       if(navigator.canShare){
         var sh = document.createElement("button");
         sh.type = "button"; sh.className = "sharebtn"; sh.textContent = "分享";
-        sh.addEventListener("click", function(){ saveCanvas(drawBrief(id), briefName(id)); });
+        sh.addEventListener("click", function(){ saveCanvas(draw(id), briefName(id, kind)); });
         cap.appendChild(sh);
       }
       cap.appendChild(a);
@@ -1557,7 +1641,7 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
 
     ids.forEach(function(id, i){
       setTimeout(function(){
-        drawBrief(id).toBlob(function(blob){
+        draw(id).toBlob(function(blob){
           var url = URL.createObjectURL(blob);
           slots[i].img.src = url;
           slots[i].a.href  = url;
@@ -1684,7 +1768,8 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
   document.getElementById("btnReload").addEventListener("click", loadData);
 
   document.getElementById("btnBrief").addEventListener("click", downloadBrief);
-  document.getElementById("btnBriefAll").addEventListener("click", showAllBriefs);
+  document.getElementById("btnBriefAll").addEventListener("click", function(){ showAllBriefs("light"); });
+  document.getElementById("btnWeekAll").addEventListener("click", function(){ showAllBriefs("week"); });
   document.getElementById("btnCopy").addEventListener("click", function(){
     var list = window.__list || [], wk = window.__lastWeek;
     var lines = ["【金安小組競賽】第 " + (wk ? wk.week : "-") + " 週戰報　" + (wk ? fmt(parseD(wk.date)) : "")];
