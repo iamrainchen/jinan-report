@@ -309,6 +309,12 @@
   }
   .member-tag.filled { background: var(--success-bg); color: var(--success); }
   .member-tag.unfilled { background: #f0f0f0; color: var(--ink-muted); }
+  /* 聖誕：已回報的人戴聖誕帽 */
+  .xmas .member-status-list { row-gap: 14px; padding-top: 18px; }
+  .xmas .member-tag.filled { position: relative; }
+  .xmas .member-tag.filled::before { content: ""; position: absolute; top: -12px; left: -5px;
+    width: 24px; height: 18px; transform: rotate(-18deg); pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cpath d='M3 17 Q8 2 20 3 Q27 4 28 11 Q24 8 20 9 L22 17 Z' fill='%23C8102E'/%3E%3Ccircle cx='27.5' cy='11.5' r='3' fill='%23fff'/%3E%3Crect x='1' y='15' width='23' height='6' rx='3' fill='%23fff' stroke='%23E3E8EE' stroke-width='.8'/%3E%3C/svg%3E") no-repeat center / contain; }
   .status-loading { text-align: center; font-size: 13px; color: var(--ink-muted); padding: 32px 0; }
   .progress-bar-wrap {
     height: 4px; background: var(--border); border-radius: 2px;
