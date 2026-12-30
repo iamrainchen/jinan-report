@@ -407,6 +407,22 @@
     flex-direction: column; align-items: center; transition: bottom .45s cubic-bezier(.22,.9,.3,1.2); pointer-events: none; }
   .newyear .santa-pop .fig { display: none; }
   .newyear .santa-pop.show { bottom: 28px; }
+
+  /* 回報完成後的影片 */
+  .vid-modal { position: fixed; inset: 0; z-index: 1000; display: none;
+    background: rgba(10,10,10,.92); align-items: center; justify-content: center; padding: 16px; }
+  .vid-modal.show { display: flex; }
+  .vid-box { width: min(92vw, calc((100vh - 140px) * 9 / 16), 420px); display: flex; flex-direction: column; gap: 10px; }
+  .vid-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #fff; }
+  .vid-title { font-size: 14px; font-weight: 500; line-height: 1.4; }
+  .vid-title small { display: block; font-size: 12px; font-weight: 400; color: var(--gold-light); margin-top: 2px; }
+  .vid-close { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.6);
+    background: transparent; color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+  .vid-close:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .vid-frame { position: relative; width: 100%; aspect-ratio: 9 / 16; background: #000; border-radius: 12px; overflow: hidden;
+    border: 1.5px solid var(--gold); }
+  .vid-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .vid-tip { text-align: center; font-size: 12px; color: rgba(255,255,255,.7); }
 </style>
 </head>
 <body>
@@ -611,6 +627,17 @@
 
 <div class="toast" id="toast"></div>
 
+<div class="vid-modal" id="vidModal" role="dialog" aria-modal="true" aria-labelledby="vidTitle">
+  <div class="vid-box">
+    <div class="vid-head">
+      <div class="vid-title" id="vidTitle"></div>
+      <button class="vid-close" type="button" onclick="closeVideo()" aria-label="關閉影片">✕</button>
+    </div>
+    <div class="vid-frame" id="vidFrame"></div>
+    <div class="vid-tip">按影片中間的播放鍵開始，看完按右上角 ✕ 關閉</div>
+  </div>
+</div>
+
 <script>
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzNS8QVntl0LmZ64z2F7Bf9DV9MyOFueo37ZJDz_qnnWgR8UybV8brPZY0KTa3FPNogrQ/exec';
 
@@ -799,6 +826,30 @@ function santaCheer() {
   setTimeout(() => p.classList.remove('show'), 2800);
 }
 
+// 回報完成後跳出的影片（Google 雲端硬碟，需設成「知道連結的任何人都能檢視」）
+// 換影片：把 id 換成新影片網址裡 /d/ 和 /view 中間那一串；不想跳影片就把 on 改成 false
+const REWARD_VIDEO = {
+  on: true,
+  id: '1B2N0WqlBm2C5sn0MCh-BTlhkP-u6sUCP',
+  title: '🎄 金安聖誕交換禮物 × 年度目標',
+  sub: '謝謝你完成回報，一起看看那天的精彩！'
+};
+function openVideo() {
+  if (!REWARD_VIDEO.on || !REWARD_VIDEO.id) return;
+  document.getElementById('vidTitle').innerHTML = REWARD_VIDEO.title + '<small>' + REWARD_VIDEO.sub + '</small>';
+  document.getElementById('vidFrame').innerHTML =
+    '<iframe src="https://drive.google.com/file/d/' + REWARD_VIDEO.id + '/preview" allow="autoplay; fullscreen" allowfullscreen title="影片"></iframe>';
+  document.getElementById('vidModal').classList.add('show');
+  document.body.style.overflow = 'hidden';
+  document.querySelector('.vid-close').focus();
+}
+function closeVideo() {
+  document.getElementById('vidModal').classList.remove('show');
+  document.getElementById('vidFrame').innerHTML = '';
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeVideo(); });
+
 function showToast(msg, isError) {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -983,6 +1034,7 @@ async function submitForm() {
 
     showToast('✓ 回報成功！', false);
     santaCheer();
+    setTimeout(openVideo, 1800);
     markRaceEntryDone();
     setTimeout(() => {
       editMode = false;
