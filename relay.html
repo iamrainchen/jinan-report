@@ -421,7 +421,8 @@
   .vid-close:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   .vid-frame { position: relative; width: 100%; aspect-ratio: 9 / 16; background: #000; border-radius: 12px; overflow: hidden;
     border: 1.5px solid var(--gold); }
-  .vid-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  /* 播放器往上推 60px，把雲端硬碟右上角「在新視窗開啟」的按鈕藏到框外，影片只在這個直式框裡播放 */
+  .vid-frame iframe { position: absolute; left: 0; top: -60px; width: 100%; height: calc(100% + 60px); border: 0; }
   .vid-tip { text-align: center; font-size: 12px; color: rgba(255,255,255,.7); }
 </style>
 </head>
@@ -838,7 +839,7 @@ function openVideo() {
   if (!REWARD_VIDEO.on || !REWARD_VIDEO.id) return;
   document.getElementById('vidTitle').innerHTML = REWARD_VIDEO.title + '<small>' + REWARD_VIDEO.sub + '</small>';
   document.getElementById('vidFrame').innerHTML =
-    '<iframe src="https://drive.google.com/file/d/' + REWARD_VIDEO.id + '/preview" allow="autoplay; fullscreen" allowfullscreen title="影片"></iframe>';
+    '<iframe src="https://drive.google.com/file/d/' + REWARD_VIDEO.id + '/preview" allow="autoplay" title="影片"></iframe>';
   document.getElementById('vidModal').classList.add('show');
   document.body.style.overflow = 'hidden';
   document.querySelector('.vid-close').focus();
