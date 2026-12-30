@@ -366,17 +366,59 @@
   @keyframes sleighbob { 0%,100% { transform: translate(0,0); } 50% { transform: translate(2px,-2px); } }
   @keyframes hdrsnow { from { background-position: 0 0; } to { background-position: 30px 64px; } }
   @keyframes santawave { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-4deg); } }
+
+  /* 新年佈景（12/30–1/31） */
+  .ny-fw, .ny-hat, .ny-confetti { display: none; }
+  .newyear .header { position: relative; overflow: hidden; }
+  .newyear .header-emblem { position: relative; }
+  .newyear .ny-hat { display: block; position: absolute; top: -16px; left: 12px; width: 18px; height: 22px; transform: rotate(-12deg); }
+  .newyear .header-sub .ny { color: #E8D5A3; opacity: .9; }
+  .newyear .ny-fw { display: block; position: absolute; right: 8px; top: 0; bottom: 0; width: 120px; pointer-events: none; }
+  .ny-fw svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .ny-fw .year { font: 700 22px/1 system-ui, sans-serif; fill: var(--gold); letter-spacing: .06em; }
+  .ny-fw .burst { transform-box: fill-box; transform-origin: center; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ny-fw .burst { animation: nyburst 2.6s ease-out infinite; }
+    .ny-fw .b2 { animation-delay: .9s; }
+    .ny-fw .b3 { animation-delay: 1.7s; }
+  }
+  @keyframes nyburst { 0% { transform: scale(.2); opacity: 0; } 15% { opacity: 1; } 60% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.1); opacity: 0; } }
+  .newyear .member-status-list { row-gap: 14px; padding-top: 18px; }
+  .newyear .member-tag.filled { position: relative; }
+  .newyear .member-tag.filled::before { content: ""; position: absolute; top: -18px; left: -1px;
+    width: 19px; height: 23px; transform: rotate(-16deg); pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M10 3 L18 21 H2 Z' fill='%23C9A84C'/%3E%3Cpath d='M6.4 11.2 L13.6 11.2 L14.9 14.2 L5.1 14.2 Z M3.7 17.4 L16.3 17.4 L17.6 20.4 L2.4 20.4 Z' fill='%23C8102E'/%3E%3Ccircle cx='10' cy='3' r='2.6' fill='%23F3D27A'/%3E%3Crect x='1' y='20' width='18' height='3' rx='1.5' fill='%23fff' stroke='%23E3E8EE' stroke-width='.6'/%3E%3C/svg%3E") no-repeat center / contain; }
+  .newyear .race-entry { position: relative; overflow: hidden; border-color: #E8D5A3;
+    background:
+      radial-gradient(circle at 12% 22%, #C8102E 0 2px, transparent 2.5px),
+      radial-gradient(circle at 34% 80%, #C9A84C 0 2px, transparent 2.5px),
+      radial-gradient(circle at 58% 18%, #2F8F6B 0 1.8px, transparent 2.3px),
+      radial-gradient(circle at 76% 84%, #C8102E 0 1.6px, transparent 2.1px),
+      radial-gradient(circle at 92% 30%, #C9A84C 0 2px, transparent 2.5px),
+      linear-gradient(180deg, #FFFDF6 0%, #FBF1DA 100%); }
+  .newyear .race-entry.done { background: var(--success-bg); }
+  .ny-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 997; overflow: hidden; }
+  .newyear .ny-confetti { display: block; }
+  .ny-confetti i { position: absolute; top: -12px; width: 7px; height: 11px; border-radius: 1.5px; opacity: 0; }
+  .ny-confetti.go i { animation: nyfall 2.4s cubic-bezier(.25,.6,.4,1) forwards; }
+  @keyframes nyfall { 0% { opacity: 1; transform: translate(0,0) rotate(0); } 100% { opacity: 0; transform: translate(var(--dx), 92vh) rotate(var(--r)); } }
+  @media (prefers-reduced-motion: reduce) { .ny-confetti.go i { animation-duration: .01s; } }
+  .newyear .santa-pop { display: flex; position: fixed; right: 16px; bottom: -80px; z-index: 998;
+    flex-direction: column; align-items: center; transition: bottom .45s cubic-bezier(.22,.9,.3,1.2); pointer-events: none; }
+  .newyear .santa-pop .fig { display: none; }
+  .newyear .santa-pop.show { bottom: 28px; }
 </style>
 </head>
 <body>
 
 <div class="header">
   <div class="hdr-snow" aria-hidden="true"></div>
-  <div class="header-emblem">金<svg class="emblem-hat" viewBox="0 0 30 22" aria-hidden="true"><path d="M3 17 Q8 2 20 3 Q27 4 28 11 Q24 8 20 9 L22 17 Z" fill="#C8102E"/><circle cx="27.5" cy="11.5" r="3" fill="#fff"/><rect x="1" y="15" width="23" height="6" rx="3" fill="#fff"/></svg></div>
+  <div class="header-emblem">金<svg class="ny-hat" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 3 L18 21 H2 Z" fill="#C9A84C"/><path d="M6.4 11.2 L13.6 11.2 L14.9 14.2 L5.1 14.2 Z M3.7 17.4 L16.3 17.4 L17.6 20.4 L2.4 20.4 Z" fill="#C8102E"/><circle cx="10" cy="3" r="2.6" fill="#F3D27A"/><rect x="1" y="20" width="18" height="3" rx="1.5" fill="#fff"/></svg><svg class="emblem-hat" viewBox="0 0 30 22" aria-hidden="true"><path d="M3 17 Q8 2 20 3 Q27 4 28 11 Q24 8 20 9 L22 17 Z" fill="#C8102E"/><circle cx="27.5" cy="11.5" r="3" fill="#fff"/><rect x="1" y="15" width="23" height="6" rx="3" fill="#fff"/></svg></div>
   <div class="header-text">
     <div class="header-title">金安分會</div>
     <div class="header-sub">例會出席回報</div>
   </div>
+  <div class="ny-fw" aria-hidden="true"><svg viewBox="0 0 120 80"><g class="burst b1" stroke="#C9A84C" fill="#C9A84C" stroke-width="1.6" stroke-linecap="round"><path d="M35.6 24.0 L46.0 24.0"/><path d="M34.8 26.8 L43.9 32.0"/><path d="M32.8 28.8 L38.0 37.9"/><path d="M30.0 29.6 L30.0 40.0"/><path d="M27.2 28.8 L22.0 37.9"/><path d="M25.2 26.8 L16.1 32.0"/><path d="M24.4 24.0 L14.0 24.0"/><path d="M25.2 21.2 L16.1 16.0"/><path d="M27.2 19.2 L22.0 10.1"/><path d="M30.0 18.4 L30.0 8.0"/><path d="M32.8 19.2 L38.0 10.1"/><path d="M34.8 21.2 L43.9 16.0"/><circle cx="47.8" cy="28.8" r="1.3"/><circle cx="43.0" cy="37.0" r="1.3"/><circle cx="34.8" cy="41.8" r="1.3"/><circle cx="25.2" cy="41.8" r="1.3"/><circle cx="17.0" cy="37.0" r="1.3"/><circle cx="12.2" cy="28.8" r="1.3"/><circle cx="12.2" cy="19.2" r="1.3"/><circle cx="17.0" cy="11.0" r="1.3"/><circle cx="25.2" cy="6.2" r="1.3"/><circle cx="34.8" cy="6.2" r="1.3"/><circle cx="43.0" cy="11.0" r="1.3"/><circle cx="47.8" cy="19.2" r="1.3"/></g><g class="burst b2" stroke="#E0475B" fill="#E0475B" stroke-width="1.6" stroke-linecap="round"><path d="M96.2 20.0 L104.0 20.0"/><path d="M95.6 22.1 L102.4 26.0"/><path d="M94.1 23.6 L98.0 30.4"/><path d="M92.0 24.2 L92.0 32.0"/><path d="M89.9 23.6 L86.0 30.4"/><path d="M88.4 22.1 L81.6 26.0"/><path d="M87.8 20.0 L80.0 20.0"/><path d="M88.4 17.9 L81.6 14.0"/><path d="M89.9 16.4 L86.0 9.6"/><path d="M92.0 15.8 L92.0 8.0"/><path d="M94.1 16.4 L98.0 9.6"/><path d="M95.6 17.9 L102.4 14.0"/><circle cx="105.3" cy="23.6" r="1.3"/><circle cx="101.8" cy="29.8" r="1.3"/><circle cx="95.6" cy="33.3" r="1.3"/><circle cx="88.4" cy="33.3" r="1.3"/><circle cx="82.2" cy="29.8" r="1.3"/><circle cx="78.7" cy="23.6" r="1.3"/><circle cx="78.7" cy="16.4" r="1.3"/><circle cx="82.2" cy="10.2" r="1.3"/><circle cx="88.4" cy="6.7" r="1.3"/><circle cx="95.6" cy="6.7" r="1.3"/><circle cx="101.8" cy="10.2" r="1.3"/><circle cx="105.3" cy="16.4" r="1.3"/></g><g class="burst b3" stroke="#5FC29A" fill="#5FC29A" stroke-width="1.6" stroke-linecap="round"><path d="M73.2 46.0 L79.0 46.0"/><path d="M72.7 47.6 L77.8 50.5"/><path d="M71.6 48.7 L74.5 53.8"/><path d="M70.0 49.1 L70.0 55.0"/><path d="M68.4 48.7 L65.5 53.8"/><path d="M67.3 47.6 L62.2 50.5"/><path d="M66.8 46.0 L61.0 46.0"/><path d="M67.3 44.4 L62.2 41.5"/><path d="M68.4 43.3 L65.5 38.2"/><path d="M70.0 42.9 L70.0 37.0"/><path d="M71.6 43.3 L74.5 38.2"/><path d="M72.7 44.4 L77.8 41.5"/><circle cx="80.0" cy="48.7" r="1.3"/><circle cx="77.3" cy="53.3" r="1.3"/><circle cx="72.7" cy="56.0" r="1.3"/><circle cx="67.3" cy="56.0" r="1.3"/><circle cx="62.7" cy="53.3" r="1.3"/><circle cx="60.0" cy="48.7" r="1.3"/><circle cx="60.0" cy="43.3" r="1.3"/><circle cx="62.7" cy="38.7" r="1.3"/><circle cx="67.3" cy="36.0" r="1.3"/><circle cx="72.7" cy="36.0" r="1.3"/><circle cx="77.3" cy="38.7" r="1.3"/><circle cx="80.0" cy="43.3" r="1.3"/></g><text class="year" id="nyYear" x="112" y="72" text-anchor="end">2027</text></svg></div>
   <div class="santa"><svg viewBox="0 0 100 112" aria-hidden="true">
       <path d="M8 112 Q10 80 50 77 Q90 80 92 112 Z" fill="#C8102E"/>
       <rect x="45" y="80" width="10" height="32" fill="#FFFFFF"/>
@@ -397,6 +439,7 @@
       <rect x="26" y="31" width="48" height="10" rx="5" fill="#FFFFFF"/>
     </svg></div>
 </div>
+<div class="ny-confetti" id="nyConfetti" aria-hidden="true"></div>
 <div class="santa-pop" id="santaPop" aria-live="polite"><div class="bubble">Ho Ho Ho！收到你的回報了 🎁</div><div class="fig"><svg viewBox="0 0 100 112" aria-hidden="true">
       <path d="M8 112 Q10 80 50 77 Q90 80 92 112 Z" fill="#C8102E"/>
       <rect x="45" y="80" width="10" height="32" fill="#FFFFFF"/>
@@ -574,7 +617,7 @@ const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzNS8QVntl0LmZ64z2F7B
 const groups = {
   '第1組': ['徐凡雅','陳宥寧','胡哲維','洪岳裕','陳鳳琴','曹宗瑋'],
   '第2組': ['張舜文','劉芯怡','陳芊妤','陳炯霖','許雯涵','周㤄忻'],
-  '第3組': ['邱瑞瑋','張睿样','邱雅鈴','羅美淇','盧允之'],
+  '第3組': ['邱瑞瑋','張睿样','邱雅鈴','羅美淇','盧允之','葉明森'],
   '第4組': ['曹雅茲','吳宗恒','邱致憲','周聖強','何英銘','劉鎧霆'],
   '第5組': ['趙翊帆','彭欣如','朱世祺','洪佑宜','陳庭漢','劉耿逢'],
   '第6組': ['張森雄','李佳家','許宏暐','李赫茗','顏瑋辰','王博翰'],
@@ -707,9 +750,25 @@ function resetForm() {
   showAmountWarn();
 }
 
-// 聖誕佈景：12/1–12/31 自動出現，不想要就把 true 改成 false
+// 節日佈景：聖誕 12/1–12/29、新年 12/30–1/31 自動出現，不想要就把 true 改成 false
 const XMAS_ON = true;
-const IS_XMAS = XMAS_ON && new Date().getMonth() === 11;
+const NEWYEAR_ON = true;
+const _now = new Date();
+const _md = String(_now.getMonth() + 1).padStart(2, '0') + '-' + String(_now.getDate()).padStart(2, '0');
+const IS_XMAS = XMAS_ON && _md >= '12-01' && _md <= '12-29';
+const IS_NEWYEAR = NEWYEAR_ON && (_md >= '12-30' || _md <= '01-31');
+const NY_YEAR = _now.getMonth() === 11 ? _now.getFullYear() + 1 : _now.getFullYear();
+if (IS_NEWYEAR) {
+  document.documentElement.classList.add('newyear');
+  const hs = document.querySelector('.header-sub');
+  if (hs) hs.insertAdjacentHTML('beforeend', '<span class="ny">　Happy New Year</span>');
+  const yr = document.getElementById('nyYear');
+  if (yr) yr.textContent = NY_YEAR;
+  const rs = document.getElementById('raceSub');
+  if (rs) rs.textContent = '新的一年，看看你這組跑到第幾名';
+  const bb = document.querySelector('#santaPop .bubble');
+  if (bb) bb.textContent = '新年快樂！收到你的回報了 🎉';
+}
 if (IS_XMAS) {
   document.documentElement.classList.add('xmas');
   const hs = document.querySelector('.header-sub');
@@ -718,6 +777,22 @@ if (IS_XMAS) {
   if (rs) rs.textContent = '看看你這組的雪橇跑到第幾名';
 }
 function santaCheer() {
+  if (IS_NEWYEAR) {
+    const c = document.getElementById('nyConfetti');
+    const cols = ['#C8102E', '#C9A84C', '#2F8F6B', '#F3D27A', '#1A3C6E'];
+    let h = '';
+    for (let i = 0; i < 46; i++) {
+      h += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + cols[i % cols.length]
+        + ';animation-delay:' + (Math.random() * .5).toFixed(2) + 's;--dx:' + (Math.random() * 120 - 60).toFixed(0)
+        + 'px;--r:' + (Math.random() * 720 - 360).toFixed(0) + 'deg"></i>';
+    }
+    c.innerHTML = h;
+    c.classList.remove('go'); void c.offsetWidth; c.classList.add('go');
+    const p = document.getElementById('santaPop');
+    p.classList.add('show');
+    setTimeout(() => { p.classList.remove('show'); c.innerHTML = ''; }, 3000);
+    return;
+  }
   if (!IS_XMAS) return;
   const p = document.getElementById('santaPop');
   p.classList.add('show');

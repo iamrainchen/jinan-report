@@ -507,10 +507,31 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
 @keyframes snowfall{from{background-position:0 0}to{background-position:40px 220px}}
 .snow i:nth-child(2){animation-name:snowfall2}
 @keyframes snowfall2{from{background-position:0 0}to{background-position:-60px 300px}}
+
+/* ---------- 新年佈景（只在 .newyear 時生效） ---------- */
+.newyear .eyebrow .ny{color:var(--gold-dark,#9A7B2C)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;display:none}
+.newyear .confetti{display:block}
+.confetti i{position:absolute;inset:-120px 0 0 0;
+  background-image:
+    radial-gradient(circle at 20px 30px,#C8102E 0 2.4px,transparent 2.9px),
+    radial-gradient(circle at 120px 70px,#C9A84C 0 2px,transparent 2.5px),
+    radial-gradient(circle at 70px 150px,#2F8F6B 0 2.6px,transparent 3.1px),
+    radial-gradient(circle at 170px 200px,#1A3C6E 0 2px,transparent 2.5px),
+    radial-gradient(circle at 40px 110px,#E0475B 0 1.8px,transparent 2.3px),
+    radial-gradient(circle at 150px 20px,#C9A84C 0 2.2px,transparent 2.7px);
+  background-size:210px 230px;opacity:.5}
+.confetti i:nth-child(2){background-size:300px 310px;opacity:.3}
+@media (prefers-reduced-motion:no-preference){
+  .confetti i{animation:snowfall 16s linear infinite}
+  .confetti i:nth-child(2){animation:snowfall2 24s linear infinite}
+}
+.newyear .strip.lead .pcar{filter:drop-shadow(0 0 4px rgba(201,168,76,.9))}
 </style>
 </head>
 <body>
 <div class="snow" aria-hidden="true"><i></i><i></i></div>
+<div class="confetti" aria-hidden="true"><i></i><i></i></div>
 <div class="wrap">
 
   <header class="masthead">
@@ -673,7 +694,9 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
   };
 
   // 聖誕佈景：這段期間內車子換成麋鹿雪橇、賽道下雪。不想要就把 on 改成 false
-  var XMAS = { on:true, from:"12-01", to:"12-31" };
+  var XMAS = { on:true, from:"12-01", to:"12-29" };
+  // 新年佈景：這段期間飄彩色紙花、頁首寫 HAPPY NEW YEAR（跨年，from 在 12 月、to 在隔年）。不想要就把 on 改成 false
+  var NEWYEAR = { on:true, from:"12-30", to:"01-31" };
 
   /* ============================================================ */
 
@@ -682,6 +705,17 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
     var d = new Date(), md = ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2);
     return md >= XMAS.from && md <= XMAS.to;
   })();
+  var IS_NEWYEAR = (function(){
+    if(!NEWYEAR.on){ return false; }
+    var d = new Date(), md = ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2);
+    return md >= NEWYEAR.from || md <= NEWYEAR.to;
+  })();
+  if(IS_NEWYEAR){
+    document.documentElement.classList.add("newyear");
+    var eb2 = document.querySelector(".eyebrow");
+    if(eb2){ var nys = document.createElement("span"); nys.className = "ny";
+      nys.textContent = " · HAPPY NEW YEAR"; eb2.appendChild(nys); }
+  }
   if(IS_XMAS){
     document.documentElement.classList.add("xmas");
     var eb = document.querySelector(".eyebrow");
