@@ -367,7 +367,7 @@
   @keyframes hdrsnow { from { background-position: 0 0; } to { background-position: 30px 64px; } }
   @keyframes santawave { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-4deg); } }
 
-  /* 新年佈景（12/30–1/31） */
+  /* 新年佈景（12/30–1/7） */
   .ny-fw, .ny-hat, .ny-confetti { display: none; }
   .newyear .header { position: relative; overflow: hidden; }
   .newyear .header-emblem { position: relative; }
@@ -750,13 +750,13 @@ function resetForm() {
   showAmountWarn();
 }
 
-// 節日佈景：聖誕 12/1–12/29、新年 12/30–1/31 自動出現，不想要就把 true 改成 false
+// 節日佈景：聖誕 12/1–12/29、新年 12/30–1/7 自動出現，不想要就把 true 改成 false
 const XMAS_ON = true;
 const NEWYEAR_ON = true;
 const _now = new Date();
 const _md = String(_now.getMonth() + 1).padStart(2, '0') + '-' + String(_now.getDate()).padStart(2, '0');
 const IS_XMAS = XMAS_ON && _md >= '12-01' && _md <= '12-29';
-const IS_NEWYEAR = NEWYEAR_ON && (_md >= '12-30' || _md <= '01-31');
+const IS_NEWYEAR = NEWYEAR_ON && (_md >= '12-30' || _md <= '01-07');
 const NY_YEAR = _now.getMonth() === 11 ? _now.getFullYear() + 1 : _now.getFullYear();
 if (IS_NEWYEAR) {
   document.documentElement.classList.add('newyear');

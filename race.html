@@ -527,6 +527,22 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
   .confetti i:nth-child(2){animation:snowfall2 24s linear infinite}
 }
 .newyear .strip.lead .pcar{filter:drop-shadow(0 0 4px rgba(201,168,76,.9))}
+
+/* 新年：車車放煙火 */
+.newyear .strip .pcar::before,.newyear .strip .pcar::after{content:"";position:absolute;pointer-events:none;opacity:0}
+.newyear .strip .pcar::before{left:18%;bottom:70%;width:2px;height:22px;border-radius:1px;transform-origin:50% 100%;
+  background:linear-gradient(0deg,rgba(201,168,76,0),#C9A84C 70%,#FFF)}
+.newyear .strip .pcar::after{left:18%;bottom:100%;width:34px;height:34px;margin:0 0 6px -17px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg stroke='%23C9A84C' fill='%23F3D27A' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M26.0 20.0 L36.0 20.0'/%3E%3Cpath d='M25.2 23.0 L33.9 28.0'/%3E%3Cpath d='M23.0 25.2 L28.0 33.9'/%3E%3Cpath d='M20.0 26.0 L20.0 36.0'/%3E%3Cpath d='M17.0 25.2 L12.0 33.9'/%3E%3Cpath d='M14.8 23.0 L6.1 28.0'/%3E%3Cpath d='M14.0 20.0 L4.0 20.0'/%3E%3Cpath d='M14.8 17.0 L6.1 12.0'/%3E%3Cpath d='M17.0 14.8 L12.0 6.1'/%3E%3Cpath d='M20.0 14.0 L20.0 4.0'/%3E%3Cpath d='M23.0 14.8 L28.0 6.1'/%3E%3Cpath d='M25.2 17.0 L33.9 12.0'/%3E%3Ccircle cx='37.9' cy='24.8' r='1.4'/%3E%3Ccircle cx='33.1' cy='33.1' r='1.4'/%3E%3Ccircle cx='24.8' cy='37.9' r='1.4'/%3E%3Ccircle cx='15.2' cy='37.9' r='1.4'/%3E%3Ccircle cx='6.9' cy='33.1' r='1.4'/%3E%3Ccircle cx='2.1' cy='24.8' r='1.4'/%3E%3Ccircle cx='2.1' cy='15.2' r='1.4'/%3E%3Ccircle cx='6.9' cy='6.9' r='1.4'/%3E%3Ccircle cx='15.2' cy='2.1' r='1.4'/%3E%3Ccircle cx='24.8' cy='2.1' r='1.4'/%3E%3Ccircle cx='33.1' cy='6.9' r='1.4'/%3E%3Ccircle cx='37.9' cy='15.2' r='1.4'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='2.2' fill='%23F3D27A'/%3E%3C/svg%3E") no-repeat center/contain}
+.newyear .strip .pcar[data-fw="1"]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg stroke='%23E0475B' fill='%23C8102E' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M26.0 20.0 L36.0 20.0'/%3E%3Cpath d='M25.2 23.0 L33.9 28.0'/%3E%3Cpath d='M23.0 25.2 L28.0 33.9'/%3E%3Cpath d='M20.0 26.0 L20.0 36.0'/%3E%3Cpath d='M17.0 25.2 L12.0 33.9'/%3E%3Cpath d='M14.8 23.0 L6.1 28.0'/%3E%3Cpath d='M14.0 20.0 L4.0 20.0'/%3E%3Cpath d='M14.8 17.0 L6.1 12.0'/%3E%3Cpath d='M17.0 14.8 L12.0 6.1'/%3E%3Cpath d='M20.0 14.0 L20.0 4.0'/%3E%3Cpath d='M23.0 14.8 L28.0 6.1'/%3E%3Cpath d='M25.2 17.0 L33.9 12.0'/%3E%3Ccircle cx='37.9' cy='24.8' r='1.4'/%3E%3Ccircle cx='33.1' cy='33.1' r='1.4'/%3E%3Ccircle cx='24.8' cy='37.9' r='1.4'/%3E%3Ccircle cx='15.2' cy='37.9' r='1.4'/%3E%3Ccircle cx='6.9' cy='33.1' r='1.4'/%3E%3Ccircle cx='2.1' cy='24.8' r='1.4'/%3E%3Ccircle cx='2.1' cy='15.2' r='1.4'/%3E%3Ccircle cx='6.9' cy='6.9' r='1.4'/%3E%3Ccircle cx='15.2' cy='2.1' r='1.4'/%3E%3Ccircle cx='24.8' cy='2.1' r='1.4'/%3E%3Ccircle cx='33.1' cy='6.9' r='1.4'/%3E%3Ccircle cx='37.9' cy='15.2' r='1.4'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='2.2' fill='%23C8102E'/%3E%3C/svg%3E")}
+.newyear .strip .pcar[data-fw="2"]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg stroke='%232F9E78' fill='%235FC29A' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M26.0 20.0 L36.0 20.0'/%3E%3Cpath d='M25.2 23.0 L33.9 28.0'/%3E%3Cpath d='M23.0 25.2 L28.0 33.9'/%3E%3Cpath d='M20.0 26.0 L20.0 36.0'/%3E%3Cpath d='M17.0 25.2 L12.0 33.9'/%3E%3Cpath d='M14.8 23.0 L6.1 28.0'/%3E%3Cpath d='M14.0 20.0 L4.0 20.0'/%3E%3Cpath d='M14.8 17.0 L6.1 12.0'/%3E%3Cpath d='M17.0 14.8 L12.0 6.1'/%3E%3Cpath d='M20.0 14.0 L20.0 4.0'/%3E%3Cpath d='M23.0 14.8 L28.0 6.1'/%3E%3Cpath d='M25.2 17.0 L33.9 12.0'/%3E%3Ccircle cx='37.9' cy='24.8' r='1.4'/%3E%3Ccircle cx='33.1' cy='33.1' r='1.4'/%3E%3Ccircle cx='24.8' cy='37.9' r='1.4'/%3E%3Ccircle cx='15.2' cy='37.9' r='1.4'/%3E%3Ccircle cx='6.9' cy='33.1' r='1.4'/%3E%3Ccircle cx='2.1' cy='24.8' r='1.4'/%3E%3Ccircle cx='2.1' cy='15.2' r='1.4'/%3E%3Ccircle cx='6.9' cy='6.9' r='1.4'/%3E%3Ccircle cx='15.2' cy='2.1' r='1.4'/%3E%3Ccircle cx='24.8' cy='2.1' r='1.4'/%3E%3Ccircle cx='33.1' cy='6.9' r='1.4'/%3E%3Ccircle cx='37.9' cy='15.2' r='1.4'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='2.2' fill='%235FC29A'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:no-preference){
+  .newyear .strip .pcar::before{animation:fwtrail 3.4s ease-out infinite;animation-delay:var(--fwd,0s)}
+  .newyear .strip .pcar::after{animation:fwburst 3.4s ease-out infinite;animation-delay:var(--fwd,0s)}
+}
+@media (prefers-reduced-motion:reduce){ .newyear .strip .pcar::after{opacity:.85;transform:scale(.7)} }
+@keyframes fwtrail{0%{opacity:0;transform:scaleY(.1)}6%{opacity:1}22%{opacity:1;transform:scaleY(1)}30%,100%{opacity:0;transform:scaleY(1)}}
+@keyframes fwburst{0%,22%{opacity:0;transform:scale(.15)}28%{opacity:1}55%{opacity:1;transform:scale(1)}75%,100%{opacity:0;transform:scale(1.12)}}
 </style>
 </head>
 <body>
@@ -695,8 +711,8 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
 
   // 聖誕佈景：這段期間內車子換成麋鹿雪橇、賽道下雪。不想要就把 on 改成 false
   var XMAS = { on:true, from:"12-01", to:"12-29" };
-  // 新年佈景：這段期間飄彩色紙花、頁首寫 HAPPY NEW YEAR（跨年，from 在 12 月、to 在隔年）。不想要就把 on 改成 false
-  var NEWYEAR = { on:true, from:"12-30", to:"01-31" };
+  // 新年佈景：這段期間飄彩色紙花、車車放煙火、頁首寫 HAPPY NEW YEAR（跨年，from 在 12 月、to 在隔年）。不想要就把 on 改成 false
+  var NEWYEAR = { on:true, from:"12-30", to:"01-07" };
 
   /* ============================================================ */
 
@@ -1025,6 +1041,7 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
     var leader = list.slice().sort(function(a,b){ return b.total - a.total; })[0];
     var box = document.getElementById("lanes");
     box.textContent = "";
+    var fwN = 0;
     list.forEach(function(e){
       var c = COLORS[e.i % COLORS.length];
       var row = document.createElement("div"); row.className = "lrow clicky";
@@ -1054,6 +1071,9 @@ table.dtable tr.ok td.dtip{color:#9AA6B1;font-weight:400}
       var car = document.createElement("span"); car.className = "pcar";
       car.style.left = "calc(" + pct(e.total) + "% + 16px)";
       car.innerHTML = carSVG(c);
+      car.setAttribute("data-fw", String(fwN % 3));
+      car.style.setProperty("--fwd", ((fwN * 1.13) % 3.4).toFixed(2) + "s");
+      fwN++;
       st.appendChild(car);
 
       var sc = document.createElement("div"); sc.className = "lscore";
